@@ -1,15 +1,22 @@
-module "vpc" {
-  #source             = "../terraform-aws-vpc"     #it will comes from Local
-  source = "git::https://github.com/RachanaSandu/terraform-aws-vpc.git?ref=main" #it will comes from Github
-  /*  project            = "roboshop"
-  environment        = "dev"
-  public_subnet_cidr = ["10.0.1.0/24", "10.0.2.0/24"] */
-  project               = var.project
-  environment           = var.environment
-  public_subnet_cidrs   = var.public_subnet_cidrs
-  private_subnet_cidrs  = var.private_subnet_cidrs
-  database_subnet_cidrs = var.database_subnet_cidrs
+# roboshop-dev-frontend
+resource "aws_security_group" "main" {
+  name        = "${var.project}-${var.environment}-${var.sg_name}"
+  description = var.sg_description
+  vpc_id      = var.vpc_id
 
-  is_peering_required = true
+  egress {
+    from_port        = 0
+    to_port          = 0
+    protocol         = "-1"
+    cidr_blocks      = ["0.0.0.0/0"]
+    ipv6_cidr_blocks = ["::/0"]
+  }
+
+  tags = merge(
+    var.sg_tags,
+    local.common_tags,
+    {
+      Name = "${var.project}-${var.environment}-${var.sg_name}"
+    }
+  )
 }
-
